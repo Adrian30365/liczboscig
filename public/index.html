@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liczbościg — gra edukacyjna: matematyka i logika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="paper-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" data-view="home">
+      <span class="brand-mark">∑</span>
+      <span class="brand-text">Liczbo<span class="brand-accent">ścig</span></span>
+    </a>
+    <nav class="nav">
+      <button class="nav-btn is-active" data-view="home">Graj</button>
+      <button class="nav-btn" data-view="leaderboard">Ranking</button>
+      <button class="nav-btn" data-view="progress">Postęp</button>
+      <button class="icon-btn" id="soundToggle" title="Dźwięk" aria-label="Włącz/wyłącz dźwięk">♪</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+
+    <!-- ============ WIDOK: HOME / WYBÓR GRY ============ -->
+    <section class="view view-home is-visible" data-view="home">
+      <div class="hero">
+        <p class="eyebrow">Gra edukacyjna</p>
+        <h1 class="hero-title">Trenuj umysł.<br />Łap serie. Bij rekord.</h1>
+        <p class="hero-sub">Cztery kategorie wyzwań, pięć poziomów trudności, punkty za szybkość i mnożnik za serię poprawnych odpowiedzi.</p>
+      </div>
+
+      <div class="panel">
+        <label class="field">
+          <span class="field-label">Twój pseudonim</span>
+          <input type="text" id="nickname" class="text-input" maxlength="20" placeholder="np. AdaLovelace" autocomplete="off" />
+        </label>
+
+        <div class="field">
+          <span class="field-label">Wybierz kategorię</span>
+          <div class="cat-grid" id="catGrid"><!-- karty kategorii (JS) --></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Poziom trudności <small id="levelHint" class="hint"></small></span>
+          <div class="level-row" id="levelRow"><!-- poziomy 1..5 (JS) --></div>
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="startBtn" disabled>Graj</button>
+        <p class="form-msg" id="homeMsg" role="status"></p>
+      </div>
+    </section>
+
+    <!-- ============ WIDOK: ROZGRYWKA ============ -->
+    <section class="view view-play" data-view="play">
+      <div class="hud">
+        <div class="hud-cell">
+          <span class="hud-label">Wynik</span>
+          <span class="hud-score" id="hudScore">0</span>
+        </div>
+        <div class="hud-cell hud-lives">
+          <span class="hud-label">Życia</span>
+          <span class="hearts" id="hudLives"></span>
+        </div>
+        <div class="hud-cell hud-timer">
+          <svg class="timer-ring" viewBox="0 0 64 64" width="64" height="64">
+            <circle class="timer-track" cx="32" cy="32" r="27" />
+            <circle class="timer-progress" id="timerArc" cx="32" cy="32" r="27"
+                    transform="rotate(-90 32 32)" />
+          </svg>
+          <span class="timer-count" id="timerCount">15</span>
+          <span class="q-counter" id="qCounter">1 / 10</span>
+        </div>
+      </div>
+
+      <div class="streak-meter" id="streakMeter" title="Seria poprawnych odpowiedzi">
+        <div class="streak-fill" id="streakFill"></div>
+        <span class="streak-label" id="streakLabel">Seria 0 · mnożnik ×1</span>
+      </div>
+
+      <div class="qcard" id="qcard">
+        <p class="qtype" id="qType"></p>
+        <p class="qprompt" id="qPrompt"></p>
+        <div class="choices" id="choices"><!-- przyciski odpowiedzi (JS) --></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ============ WIDOK: WYNIK KOŃCOWY ============ -->
+    <section class="view view-result" data-view="result">
+      <div class="panel result-panel">
+        <p class="eyebrow" id="resultReason">Koniec gry</p>
+        <div class="result-score" id="resultScore">0</div>
+        <p class="result-sub">punktów</p>
+
+        <div class="unlock-banner" id="unlockBanner" hidden>
+          <span class="unlock-icon">🔓</span>
+          <span id="unlockText">Odblokowano nowy poziom!</span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat"><span class="stat-num" id="rsAccuracy">0%</span><span class="stat-cap">celność</span></div>
+          <div class="stat"><span class="stat-num" id="rsCorrect">0/10</span><span class="stat-cap">poprawne</span></div>
+          <div class="stat"><span class="stat-num" id="rsStreak">0</span><span class="stat-cap">najdł. seria</span></div>
+        </div>
+        <p class="best-flag" id="bestFlag" hidden>★ Nowy rekord w tej kategorii!</p>
+
+        <div class="result-actions">
+          <button class="btn btn-primary" id="playAgainBtn">Zagraj ponownie</button>
+          <button class="btn btn-ghost" data-view="home">Zmień kategorię</button>
+          <button class="btn btn-ghost" data-view="leaderboard">Ranking</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WIDOK: RANKING ============ -->
+    <section class="view view-leaderboard" data-view="leaderboard">
+      <h2 class="view-title">Ranking</h2>
+      <div class="filter-row" id="lbFilter"><!-- filtry kategorii (JS) --></div>
+      <div class="table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr><th>#</th><th>Gracz</th><th>Kategoria</th><th>Poz.</th><th class="num">Wynik</th><th class="num">Celność</th></tr>
+          </thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+        <p class="empty-msg" id="lbEmpty" hidden>Brak wyników — rozegraj pierwszą grę, żeby trafić do rankingu.</p>
+      </div>
+    </section>
+
+    <!-- ============ WIDOK: POSTĘP ============ -->
+    <section class="view view-progress" data-view="progress">
+      <h2 class="view-title">Postęp gracza</h2>
+      <label class="field inline-field">
+        <span class="field-label">Pseudonim</span>
+        <input type="text" id="progNick" class="text-input" maxlength="20" placeholder="wpisz pseudonim" autocomplete="off" />
+        <button class="btn btn-ghost" id="progLoad">Pokaż</button>
+      </label>
+      <div class="prog-summary" id="progSummary" hidden>
+        <div class="stat"><span class="stat-num" id="pgGames">0</span><span class="stat-cap">rozegrane gry</span></div>
+        <div class="stat"><span class="stat-num" id="pgTotal">0</span><span class="stat-cap">suma punktów</span></div>
+      </div>
+      <div class="prog-cats" id="progCats"></div>
+      <p class="empty-msg" id="progEmpty" hidden>Nie znaleziono gracza o tym pseudonimie.</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>Liczbościg · projekt na przedmiot „Zaawansowane aplikacje internetowe"</span>
+  </footer>
+
+  <script src="/js/sound.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
