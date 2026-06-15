@@ -1,0 +1,17 @@
+{
+  "name": "liczboscig",
+  "version": "1.0.0",
+  "description": "Liczbościg — edukacyjna gra webowa: matematyka i logika. Projekt na przedmiot Zaawansowane aplikacje internetowe.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-backend.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["gra-edukacyjna", "matematyka", "logika", "nodejs", "spa"],
+  "author": "Student AJP",
+  "license": "MIT",
+  "dependencies": {}
+}

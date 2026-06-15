@@ -1,0 +1,16 @@
+# zależności
+node_modules/
+
+# dane runtime (baza JSON generowana przy starcie)
+data/db.json
+data/*.tmp
+data/*.corrupt-*
+
+# logi i pliki systemowe
+*.log
+.DS_Store
+Thumbs.db
+
+# edytory
+.vscode/
+.idea/
