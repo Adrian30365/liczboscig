@@ -106,7 +106,7 @@ liczboscig/
 
 ## 📸 Zrzuty ekranu
 
-> Zrzuty z działającej aplikacji umieść w `docs/screens/` i podlinkuj poniżej.
+> Zrzuty z działającej aplikacji znajdują się w sprawozdaniu.
 
 ## 📄 Licencja
 
